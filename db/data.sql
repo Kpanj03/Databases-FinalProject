@@ -308,3 +308,45 @@ INSERT INTO event_inquiry (guest_id, venue_id, assigned_manager_id, event_type, 
   (7, 1, 8, 'OTHER', '2027-02-02', 120, 20000, 20700.0, 'QUOTED', 'Charity fundraiser, interested in a partial buyout.', '2026-12-06 17:15:00'),
   (7, 3, 10, 'BACHELORETTE', '2027-02-07', 80, 20000, 20200.0, 'BOOKED', 'Bachelorette group, would love a reserved area and champagne.', '2026-11-30 15:15:00'),
   (19, 5, 5, 'PRODUCT_LAUNCH', '2026-12-13', 80, 3000, NULL, 'DECLINED', 'Brand launch with press list and DJ.', '2026-11-29 20:15:00');
+
+-- Three fictional venues (added so every table has at least 10 rows)
+INSERT INTO venue (name, venue_type, neighborhood, capacity, phone, website) VALUES
+  ('Harbor Loft', 'EVENT_SPACE', 'Seaport', 300, '617-555-0108', NULL),
+  ('Nova Rooftop', 'EVENT_SPACE', 'Downtown Crossing', 250, '617-555-0109', NULL),
+  ('Osteria Lina', 'RESTAURANT', 'North End', 90, '617-555-0110', NULL);
+
+INSERT INTO employee (first_name, last_name, email, phone, role, venue_id, supervisor_id, hire_date, hourly_rate) VALUES
+  ('Iris', 'Coleman', 'iris.coleman@pashaboston.example', '617-555-1200', 'GENERAL_MANAGER', 8, NULL, '2021-04-07', 52.0),
+  ('Owen', 'Delgado', 'owen.delgado@pashaboston.example', '617-555-1201', 'GENERAL_MANAGER', 9, NULL, '2021-02-18', 52.0),
+  ('Paola', 'Ricci', 'paola.ricci@pashaboston.example', '617-555-1202', 'GENERAL_MANAGER', 10, NULL, '2020-02-14', 50.0),
+  ('Ethan', 'Morales', 'ethan.morales@pashaboston.example', '617-555-1203', 'EVENT_MANAGER', 8, 30, '2022-05-12', 34.0),
+  ('Lena', 'Fischer', 'lena.fischer@pashaboston.example', '617-555-1204', 'BARTENDER', 10, 32, '2020-01-02', 18.5);
+
+UPDATE venue SET general_manager_id = 30 WHERE venue_id = 8;
+UPDATE venue SET general_manager_id = 31 WHERE venue_id = 9;
+UPDATE venue SET general_manager_id = 32 WHERE venue_id = 10;
+
+INSERT INTO inventory (venue_id, product_id, qty_on_hand, par_level, last_counted) VALUES
+  (8, 10, 24, 24, '2026-12-10'),
+  (8, 20, 34, 24, '2026-12-06'),
+  (8, 7, 31, 24, '2026-12-07'),
+  (8, 16, 18, 12, '2026-12-07'),
+  (8, 3, 12, 12, '2026-12-12'),
+  (8, 17, 13, 24, '2026-12-07'),
+  (9, 17, 5, 24, '2026-12-09'),
+  (9, 7, 12, 12, '2026-12-06'),
+  (9, 13, 17, 12, '2026-12-06'),
+  (9, 3, 6, 12, '2026-12-08'),
+  (9, 20, 5, 24, '2026-12-09'),
+  (9, 12, 12, 24, '2026-12-10'),
+  (10, 17, 28, 24, '2026-12-10'),
+  (10, 3, 8, 6, '2026-12-11'),
+  (10, 13, 0, 6, '2026-12-06'),
+  (10, 5, 2, 6, '2026-12-09'),
+  (10, 16, 26, 24, '2026-12-06'),
+  (10, 20, 2, 12, '2026-12-07');
+
+INSERT INTO event_inquiry (guest_id, venue_id, assigned_manager_id, event_type, requested_date, headcount, budget, quoted_price, status, message, created_at) VALUES
+  (7, 8, 33, 'CORPORATE', '2027-02-18', 200, 20000, 21500, 'QUOTED', 'Holiday party for our team, need AV and a buyout window.', '2026-12-02 14:15:00'),
+  (19, 9, NULL, 'BIRTHDAY', '2027-03-06', 60, 5000, NULL, 'NEW', '30th birthday, looking for a private section with bottle packages.', '2026-12-11 20:15:00'),
+  (11, 10, 32, 'WEDDING', '2027-04-24', 80, 12000, 12500, 'BOOKED', 'Rehearsal dinner and after-party, need a full venue quote.', '2026-11-21 11:15:00');
