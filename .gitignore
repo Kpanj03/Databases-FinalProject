@@ -1,0 +1,15 @@
+# Build output
+target/
+
+# IntelliJ / PyCharm
+.idea/
+*.iml
+out/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Local secrets (never commit these)
+.env
+application-local.properties
