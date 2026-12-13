@@ -242,7 +242,9 @@ views.dashboard = async () => {
 // =====================================================================
 //  VIP Reservations
 // =====================================================================
-const resFilters = { venueId: '', date: '', status: '', from: '' };
+const resFilters = { venueId: '', day: '', month: '', year: '', status: '', from: '' };
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const opt = (val, label, cur) => `<option value="${val}" ${String(val) === String(cur) ? 'selected' : ''}>${label}</option>`;
 
 views.reservations = async () => {
   setActions(`<button class="primary" onclick="newReservation()">+ New reservation</button>`);
@@ -252,10 +254,12 @@ views.reservations = async () => {
   $('#view').innerHTML = `
     <div class="filters">
       <select id="f-venue"><option value="">All nightclubs</option>${clubs.map(([v, l]) => `<option value="${v}" ${String(v) === resFilters.venueId ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
-      <input id="f-date" type="date" value="${resFilters.date}" title="Exact night">
+      <select id="f-day" title="Day" style="min-width:90px"><option value="">Any day</option>${Array.from({ length: 31 }, (_, i) => opt(i + 1, String(i + 1).padStart(2, '0'), resFilters.day)).join('')}</select>
+      <select id="f-month" title="Month" style="min-width:110px"><option value="">Any month</option>${MONTHS.map((m, i) => opt(i + 1, `${String(i + 1).padStart(2, '0')} · ${m}`, resFilters.month)).join('')}</select>
+      <select id="f-year" title="Year" style="min-width:100px"><option value="">Any year</option>${[0, 1, 2, 3].map((k) => new Date().getFullYear() - 1 + k).map((y) => opt(y, y, resFilters.year)).join('')}</select>
       <select id="f-status"><option value="">Any status</option>${statuses.map((s) => `<option ${s === resFilters.status ? 'selected' : ''} value="${s}">${nice(s)}</option>`).join('')}</select>
       <label class="check"><input id="f-upcoming" type="checkbox" ${resFilters.from ? 'checked' : ''}> Upcoming only</label>
-      <button onclick="Object.assign(resFilters,{venueId:'',date:'',status:'',from:''});refresh()">Clear</button>
+      <button onclick="Object.assign(resFilters,{venueId:'',day:'',month:'',year:'',status:'',from:''});refresh()">Clear</button>
       <span class="muted">${rows.length} reservation${rows.length === 1 ? '' : 's'}</span>
     </div>
     ${table([
@@ -275,7 +279,7 @@ views.reservations = async () => {
        'No reservations match these filters')}`;
 
   $('#f-venue').onchange = (e) => { resFilters.venueId = e.target.value; refresh(); };
-  $('#f-date').onchange = (e) => { resFilters.date = e.target.value; refresh(); };
+  ['day', 'month', 'year'].forEach((k) => ($(`#f-${k}`).onchange = (e) => { resFilters[k] = e.target.value; refresh(); }));
   $('#f-status').onchange = (e) => { resFilters.status = e.target.value; refresh(); };
   $('#f-upcoming').onchange = (e) => { resFilters.from = e.target.checked ? today() : ''; refresh(); };
   document.querySelectorAll('.status-select').forEach((sel) => (sel.onchange = async () => {
@@ -856,7 +860,7 @@ const REPORTS = [
   { path: 'margin', title: 'Bottle-service margin by venue', concept: 'Aggregates across 5 joins', sub: 'Revenue vs. what the bottles cost us',
     cols: [{ label: 'Venue', key: 'venue' }, { label: 'Revenue', num: true, fmt: (r) => money(r.revenue) },
            { label: 'Cost', num: true, fmt: (r) => money(r.cost) }, { label: 'Margin', num: true, fmt: (r) => r.margin_pct + '%' }] },
-  { path: 'top-guests', title: 'Top spenders & tier suggestions', concept: 'GROUP BY + HAVING + CASE', sub: 'Guests with $2,000+ in completed bottle service',
+  { path: 'top-guests', title: 'Top spenders & tier suggestions', concept: 'GROUP BY + HAVING + CASE', sub: 'Guests with $1,000+ in completed bottle service. Tiers: Silver $1,000, Gold $2,500, Platinum $5,000',
     cols: [{ label: 'Guest', key: 'guest' }, { label: 'Current tier', fmt: (r) => badge(r.vip_tier) }, { label: 'Visits', key: 'visits', num: true },
            { label: 'Spend', num: true, fmt: (r) => money(r.total_spend) },
            { label: 'Suggested', fmt: (r) => r.suggested_tier !== r.vip_tier ? badge(r.suggested_tier) : '<span class="muted">same</span>' }] },

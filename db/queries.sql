@@ -78,16 +78,22 @@ WHERE NOT EXISTS (
           JOIN vip_table t ON t.table_id = r.table_id
           WHERE r.guest_id = g.guest_id AND t.venue_id = v.venue_id));
 
--- Q6. Guest spending, only big spenders (HAVING) - candidates for a tier upgrade
---     GET /api/reports/top-guests?min=2000
+-- Q6. Guest spending, only big spenders (HAVING), with the tier their spend suggests (CASE)
+--     Tiers: Silver $1,000, Gold $2,500, Platinum $5,000 of completed bottle service
+--     GET /api/reports/top-guests?min=1000
 SELECT g.guest_id, CONCAT(g.first_name,' ',g.last_name) AS guest, g.vip_tier,
        COUNT(DISTINCT r.reservation_id) AS visits,
-       SUM(b.quantity * b.price_each) AS total_spend
+       SUM(b.quantity * b.price_each) AS total_spend,
+       CASE WHEN SUM(b.quantity * b.price_each) >= 5000 THEN 'PLATINUM'
+            WHEN SUM(b.quantity * b.price_each) >= 2500 THEN 'GOLD'
+            WHEN SUM(b.quantity * b.price_each) >= 1000 THEN 'SILVER'
+            ELSE 'STANDARD' END AS suggested_tier
 FROM guest g
 JOIN vip_reservation r ON r.guest_id = g.guest_id
 JOIN bottle_order b    ON b.reservation_id = r.reservation_id
+WHERE r.status = 'COMPLETED'
 GROUP BY g.guest_id, guest, g.vip_tier
-HAVING total_spend >= 2000
+HAVING total_spend >= 1000
 ORDER BY total_spend DESC;
 
 -- Q7. Reservations that did NOT meet the table minimum (compare to a column of another table)

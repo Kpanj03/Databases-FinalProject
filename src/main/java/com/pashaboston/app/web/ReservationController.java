@@ -51,6 +51,9 @@ public class ReservationController {
     public List<Map<String, Object>> list(@RequestParam(value = "date", required = false) String date,
                                           @RequestParam(value = "from", required = false) String from,
                                           @RequestParam(value = "to", required = false) String to,
+                                          @RequestParam(value = "year", required = false) Integer year,
+                                          @RequestParam(value = "month", required = false) Integer month,
+                                          @RequestParam(value = "day", required = false) Integer day,
                                           @RequestParam(value = "venueId", required = false) Integer venueId,
                                           @RequestParam(value = "status", required = false) String status,
                                           @RequestParam(value = "guestId", required = false) Integer guestId,
@@ -60,6 +63,19 @@ public class ReservationController {
         if (date != null && !date.isBlank()) { sql.append(" AND r.reservation_date = ?"); args.add(Db.date(date, "date")); }
         if (from != null && !from.isBlank()) { sql.append(" AND r.reservation_date >= ?"); args.add(Db.date(from, "from")); }
         if (to != null && !to.isBlank())     { sql.append(" AND r.reservation_date <= ?"); args.add(Db.date(to, "to")); }
+        // Partial dates: any combination of year / month / day, e.g. month=1&year=2027 = all of January 2027
+        if (year != null) {
+            if (year < 2000 || year > 2100) throw ApiException.badRequest("'year' must be between 2000 and 2100");
+            sql.append(" AND YEAR(r.reservation_date) = ?"); args.add(year);
+        }
+        if (month != null) {
+            if (month < 1 || month > 12) throw ApiException.badRequest("'month' must be between 1 and 12");
+            sql.append(" AND MONTH(r.reservation_date) = ?"); args.add(month);
+        }
+        if (day != null) {
+            if (day < 1 || day > 31) throw ApiException.badRequest("'day' must be between 1 and 31");
+            sql.append(" AND DAYOFMONTH(r.reservation_date) = ?"); args.add(day);
+        }
         if (venueId != null)    { sql.append(" AND v.venue_id = ?");    args.add(venueId); }
         if (guestId != null)    { sql.append(" AND r.guest_id = ?");    args.add(guestId); }
         if (promoterId != null) { sql.append(" AND r.promoter_id = ?"); args.add(promoterId); }

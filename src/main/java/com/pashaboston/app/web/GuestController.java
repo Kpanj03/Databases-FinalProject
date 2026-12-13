@@ -29,7 +29,7 @@ public class GuestController {
                (SELECT COUNT(*) FROM vip_reservation r WHERE r.guest_id = g.guest_id) AS reservations,
                (SELECT COALESCE(SUM(b.quantity * b.price_each), 0)
                   FROM vip_reservation r JOIN bottle_order b ON b.reservation_id = r.reservation_id
-                 WHERE r.guest_id = g.guest_id) AS lifetime_spend
+                 WHERE r.guest_id = g.guest_id AND r.status = 'COMPLETED') AS lifetime_spend
         FROM guest g
         """;
 

@@ -97,9 +97,9 @@ public class ReportController {
             SELECT g.guest_id, CONCAT(g.first_name, ' ', g.last_name) AS guest, g.vip_tier,
                    COUNT(DISTINCT r.reservation_id) AS visits,
                    SUM(b.quantity * b.price_each) AS total_spend,
-                   CASE WHEN SUM(b.quantity * b.price_each) >= 10000 THEN 'PLATINUM'
-                        WHEN SUM(b.quantity * b.price_each) >= 5000  THEN 'GOLD'
-                        WHEN SUM(b.quantity * b.price_each) >= 2000  THEN 'SILVER'
+                   CASE WHEN SUM(b.quantity * b.price_each) >= 5000 THEN 'PLATINUM'
+                        WHEN SUM(b.quantity * b.price_each) >= 2500 THEN 'GOLD'
+                        WHEN SUM(b.quantity * b.price_each) >= 1000 THEN 'SILVER'
                         ELSE 'STANDARD' END AS suggested_tier
             FROM guest g
             JOIN vip_reservation r ON r.guest_id = g.guest_id
@@ -107,7 +107,7 @@ public class ReportController {
             WHERE r.status = 'COMPLETED'
             GROUP BY g.guest_id, g.first_name, g.last_name, g.vip_tier
             HAVING total_spend >= ?
-            ORDER BY total_spend DESC""", min == null ? 2000 : min);
+            ORDER BY total_spend DESC""", min == null ? 1000 : min);
     }
 
     /** Q7: completed reservations that spent less than the table minimum. */
