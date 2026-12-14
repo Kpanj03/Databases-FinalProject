@@ -12,7 +12,8 @@ Requirements: Java 17+, Maven 3.9+ (IntelliJ includes it), and MariaDB 10.6+ or 
 mysql -u root -p < db/schema.sql
 mysql -u root -p < db/data.sql
 
-# 2. Set DB_USER / DB_PASSWORD environment variables (see application.properties)
+# 2. Create the app's database login (or set DB_USER / DB_PASSWORD to your own)
+mysql -u root -p -e "CREATE USER IF NOT EXISTS 'pasha'@'localhost' IDENTIFIED BY 'pasha123'; GRANT ALL ON pasha_boston.* TO 'pasha'@'localhost';"
 
 # 3. Start the app
 mvn spring-boot:run
