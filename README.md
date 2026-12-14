@@ -22,7 +22,6 @@ mvn spring-boot:run
 Open http://localhost:8080 for the UI. To see raw JSON from the API, open http://localhost:8080/api/venues.
 
 ## Layout
-
 ```
 db/schema.sql        CREATE TABLE statements (10 tables, 3NF)
 db/data.sql          sample data (made-up people, prices and counts)
