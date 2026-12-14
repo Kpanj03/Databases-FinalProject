@@ -168,6 +168,7 @@ function setActions(html) { $('#view-actions').innerHTML = html || ''; }
 
 async function show(name) {
   current = name;
+  closeModal();   // don't leave a pop-up from the previous screen on top of the new one
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.view === name));
   $('#view-title').textContent = document.querySelector(`#nav a[data-view="${name}"]`).textContent;
   setActions('');
